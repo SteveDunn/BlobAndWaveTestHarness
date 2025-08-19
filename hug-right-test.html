@@ -1,0 +1,68 @@
+﻿<!--https://copilot.microsoft.com/shares/vhGFtRHeqYpRkWTFgZ9PD
+
+🔍 How it works
+The blue/orange circles are at fixed coordinates far apart in the SVG space.
+
+The viewBox minX increases over time, moving the “camera” right.
+
+The updateMarkerPos() function recalculates the red square’s x so its right edge lines up with the viewport’s right boundary at all times — even as we pan.
+
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Curves, Waves, and Blobs</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@100;400;900&display=swap" rel="stylesheet" />
+<body>
+<svg id="demo" width="400" height="200" viewBox="0 0 400 200" style="border:1px solid #ccc;">
+    <!-- Grid for reference -->
+    <defs>
+        <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+            <rect width="50" height="50" fill="#f9f9f9"/>
+            <path d="M50 0 L0 0 0 50" fill="none" stroke="#ddd"/>
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#grid)" />
+
+    <!-- Static background shapes -->
+    <circle cx="100" cy="100" r="40" fill="cornflowerblue"/>
+    <circle cx="600" cy="100" r="40" fill="orange"/>
+
+    <!-- This red square will stay pinned to right edge -->
+    <rect id="marker" y="75" width="50" height="50" fill="crimson" />
+</svg>
+
+<script>
+    const svg = document.getElementById('demo');
+    const marker = document.getElementById('marker');
+
+    let minX = 0;
+    const viewW = svg.viewBox.baseVal.width;
+    const markerW = marker.width.baseVal.value;
+
+    function updateMarkerPos() {
+        // Keep marker's RIGHT EDGE at the viewport's right edge
+        const rightEdgeX = minX + viewW - markerW;
+        marker.setAttribute('x', rightEdgeX);
+    }
+
+    // Simulate panning to the left
+    setInterval(() => {
+        minX += 20; // camera moves right -> scene looks like it slides left
+        svg.setAttribute('viewBox', `${minX} 0 ${viewW} ${svg.viewBox.baseVal.height}`);
+        updateMarkerPos();
+    }, 500);
+
+    // Initial position
+    updateMarkerPos();
+</script>
+
+</body>
+</html>
